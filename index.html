@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>お客様フォーム</title>
+<meta name="claude:search" content="発達サポートや子育て支援のお客様フォーム。お名前、興味のある内容、お悩み、希望の時間帯などを入力すると、公式LINEに送るメッセージが自動で作られます。問い合わせフォーム、アンケート、LINE連携フォームとも呼べます。やさしいピンク色のデザインです。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7f8;--card:#ffffff;--text:#3b2f33;--sub:#7a6a70;--accent:#e8708a;--accent2:#fde4ea;--line:#06c755;--border:#f0cfd7;--err:#d33;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241c1f;--card:#30262a;--text:#f5e9ed;--sub:#c3aab2;--accent:#f08ba2;--accent2:#44303a;--border:#5a434c;--err:#ff7b7b}}
+:root[data-theme="dark"]{--bg:#241c1f;--card:#30262a;--text:#f5e9ed;--sub:#c3aab2;--accent:#f08ba2;--accent2:#44303a;--border:#5a434c;--err:#ff7b7b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;text-wrap:pretty;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.hero{background:var(--accent2);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:1.4rem;color:var(--accent)}
+.hero p{margin:0;font-size:.92rem;color:var(--sub);text-wrap:balance}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+label.q,.q{display:block;font-weight:700;margin-bottom:4px}
+.req{background:var(--accent);color:#fff;font-size:.7rem;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.opt{background:var(--sub);color:#fff;font-size:.7rem;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.hint{font-size:.8rem;color:var(--sub);margin:0 0 8px}
+input[type=text],input[type=email],textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--bg);color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+.opts label{display:flex;gap:8px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer}
+.opts label:hover{background:var(--accent2)}
+.opts input{margin-top:6px;accent-color:var(--accent)}
+.err{color:var(--err);font-size:.82rem;margin:6px 0 0;display:none}
+.card.bad{border-color:var(--err)}
+.card.bad .err{display:block}
+button,a.btn{display:block;width:100%;text-align:center;padding:14px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none}
+#go{background:var(--accent);color:#fff}
+a.line{background:var(--line);color:#fff;margin-top:10px}
+button.sub{background:var(--accent2);color:var(--text);margin-top:10px}
+#result{display:none}
+#result textarea{min-height:200px;font-size:.85rem}
+.note{font-size:.8rem;color:var(--sub);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<div class="hero">
+<h1>❁ お客様フォーム ❁</h1>
+<p>ご興味を持っていただきありがとうございます。<br>今、抱えていらっしゃるお悩みにしっかりと寄り添ったサポートをしていきたいと思いますので、下記のご質問にご返答ください。<br>どんな小さな事でも大丈夫です。発達も成長も一人一人違います☆<br>一緒に改善へのヒントを探していきましょう！！</p>
+</div>
+
+<div id="form">
+<div class="card" data-k="name"><label class="q" for="name">お名前<span class="req">必須</span></label><input type="text" id="name" autocomplete="name"><p class="err">お名前を入力してください</p></div>
+
+<div class="card" data-k="email"><label class="q" for="email">メールアドレス<span class="req">必須</span></label><input type="email" id="email" autocomplete="email"><p class="err">正しいメールアドレスを入力してください</p></div>
+
+<div class="card" data-k="interest"><div class="q">ご興味のある内容を教えてください<span class="req">必須</span></div><p class="hint">複数選択可</p>
+<div class="opts" id="interest"></div><p class="err">1つ以上選んでください</p></div>
+
+<div class="card" data-k="reason"><label class="q" for="reason">ご興味を持たれた理由は何ですか？<span class="req">必須</span></label><p class="hint">例：量子力学を活用した発達改善に興味があった／子供の○○を改善したいと思った　等</p><textarea id="reason"></textarea><p class="err">ご記入ください</p></div>
+
+<div class="card" data-k="trouble"><label class="q" for="trouble">今のどのようなお悩みやお困り事がありますか？<span class="req">必須</span></label><p class="hint">例：自分自身のやる気が起きない／子供の行動が気になる／子どもの学力面を伸ばしたい　等</p><textarea id="trouble"></textarea><p class="err">ご記入ください</p></div>
+
+<div class="card" data-k="who"><div class="q">困っているのはどの方ですか？<span class="req">必須</span></div><p class="hint">複数選択可</p>
+<div class="opts" id="who"></div><p class="err">1つ以上選んでください</p></div>
+
+<div class="card" data-k="want"><label class="q" for="want">どんなことが知りたいですか？どんなサポートがあったらうれしいですか？<span class="req">必須</span></label><textarea id="want"></textarea><p class="err">ご記入ください</p></div>
+
+<div class="card" data-k="time"><div class="q">サポートの可能なお時間帯はいつですか<span class="req">必須</span></div><p class="hint">必ずのお約束はできませんが、なるべくご希望に添えるように考えていきたいと思います（参考までにお知らせください）</p>
+<div class="opts" id="time"></div><p class="err">1つ以上選んでください</p></div>
+
+<div class="card" data-k="job"><div class="q">ご職業を教えてください<span class="req">必須</span></div><p class="hint">支援者様・保護者様 それぞれに対応したサポートへ対応ができる為（複数選択可）</p>
+<div class="opts" id="job"></div><p class="err">1つ以上選んでください</p></div>
+
+<div class="card"><label class="q" for="other">その他お問い合わせ・ご要望<span class="opt">任意</span></label><textarea id="other"></textarea></div>
+
+<button id="go" type="button">入力内容を確認する</button>
+</div>
+
+<div id="result" class="card">
+<div class="q">ご入力ありがとうございます 🌸</div>
+<p class="hint">下のボタンを押すとLINEが開き、入力内容が自動で入ります。そのまま送信してください。</p>
+<a class="btn line" id="lineSend" href="#" target="_blank" rel="noopener">LINEで送信する</a>
+<button class="sub" type="button" id="copy">内容をコピーする</button>
+<p class="note">うまく開かない場合は、先にこちらから<a id="add" href="https://line.me/R/ti/p/%40520wwdkw" target="_blank" rel="noopener">公式LINE（@520wwdkw）を友だち追加</a>して、コピーした内容を貼り付けて送信してください。</p>
+<textarea id="preview" readonly></textarea>
+<button class="sub" type="button" id="back">入力に戻る</button>
+</div>
+</main>
+
+<script>
+(function(){
+var D={
+interest:["体の発達から整える離乳食・幼児食サポート","量子力学セラピーを応用した発達サポート","お家でモンテッソーリー子育て～自立心を伸ばす関わり方～","学習面が苦手なお子様の発達サポート","スポーツや習い事の力が発揮できる体の使い方発達改善サポート","ベビーマッサージ","家事サポート（シッタサポート）"],
+who:["自分","ご主人","子供","父母","義父母","会社の人","その他"],
+time:["平日午前中","平日午後","平日夜","土日午前中","土日午後","土日夜","その他"],
+job:["医療支援者","教育支援者","発達支援者","主夫・主婦","学生","会社員","その他"]
+};
+var LINE_ID="@520wwdkw";
+function $(i){return document.getElementById(i)}
+Object.keys(D).forEach(function(k){
+ var box=$(k);
+ D[k].forEach(function(v){
+  var l=document.createElement("label"),c=document.createElement("input");
+  c.type="checkbox";c.value=v;c.name=k;
+  l.appendChild(c);l.appendChild(document.createTextNode(v));box.appendChild(l);
+ });
+});
+function checked(k){return Array.prototype.map.call(document.querySelectorAll('input[name="'+k+'"]:checked'),function(e){return e.value})}
+function val(i){return $(i).value.trim()}
+function mark(k,bad){document.querySelector('[data-k="'+k+'"]').classList.toggle("bad",bad)}
+var msg="";
+$("go").addEventListener("click",function(){
+ var emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email"));
+ var t={name:!val("name"),email:!emailOk,interest:!checked("interest").length,reason:!val("reason"),trouble:!val("trouble"),who:!checked("who").length,want:!val("want"),time:!checked("time").length,job:!checked("job").length};
+ var first=null;
+ Object.keys(t).forEach(function(k){mark(k,t[k]);if(t[k]&&!first)first=k});
+ if(first){document.querySelector('[data-k="'+first+'"]').scrollIntoView({behavior:"smooth",block:"center"});return}
+ var L=["【お客様フォーム】",
+ "お名前："+val("name"),
+ "メール："+val("email"),
+ "ご興味のある内容："+checked("interest").join("、"),
+ "興味を持った理由："+val("reason"),
+ "お悩み・お困り事："+val("trouble"),
+ "困っている方："+checked("who").join("、"),
+ "知りたいこと・欲しいサポート："+val("want"),
+ "可能な時間帯："+checked("time").join("、"),
+ "ご職業："+checked("job").join("、")];
+ if(val("other"))L.push("その他ご要望："+val("other"));
+ msg=L.join("\n");
+ $("preview").value=msg;
+ $("lineSend").href="https://line.me/R/oaMessage/"+encodeURIComponent(LINE_ID)+"/?"+encodeURIComponent(msg);
+ $("form").style.display="none";$("result").style.display="block";
+ window.scrollTo(0,0);
+});
+$("back").addEventListener("click",function(){$("result").style.display="none";$("form").style.display="block"});
+$("copy").addEventListener("click",function(){
+ var ta=$("preview"),b=$("copy");
+ function done(){b.textContent="コピーしました ✓"}
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(done,function(){ta.select();document.execCommand("copy");done()});return}
+ }catch(e){}
+ try{ta.select();document.execCommand("copy");done()}catch(e){b.textContent="下の枠を長押ししてコピーしてください"}
+});
+})();
+</script>
+</body>
+</html>
